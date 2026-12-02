@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>University Admission Portal</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; }
+    header {
+      background: #0f172a; color: #fff; padding: 16px 28px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .brand { font-size: 20px; font-weight: bold; }
+    nav button {
+      background: transparent; color: #cbd5e1; border: 1px solid #334155;
+      padding: 8px 14px; border-radius: 6px; cursor: pointer; margin-left: 6px;
+    }
+    nav button.active, nav button:hover { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .container { max-width: 1000px; margin: 28px auto; padding: 0 16px; }
+    .card {
+      background: #fff; border-radius: 10px; padding: 24px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); margin-bottom: 20px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 16px; }
+    .course-box {
+      border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; background: #f8fafc;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .badge { display: inline-block; background: #dbeafe; color: #1d4ed8; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+    label { display: block; margin-top: 14px; font-weight: bold; font-size: 14px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; margin-top: 6px;
+      border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;
+    }
+    .btn {
+      margin-top: 18px; background: #2563eb; color: #fff; border: none;
+      padding: 11px 18px; border-radius: 6px; font-size: 15px; cursor: pointer;
+    }
+    .btn:hover { background: #1d4ed8; }
+    .btn-secondary { background: #475569; margin-right: 8px; }
+    .btn-secondary:hover { background: #334155; }
+    .steps-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .step-pill {
+      padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: bold;
+      background: #e2e8f0; color: #475569;
+    }
+    .step-pill.done { background: #dcfce7; color: #166534; }
+    .step-pill.current { background: #2563eb; color: #fff; }
+    .status-banner {
+      padding: 16px; border-radius: 8px; background: #eff6ff; border-left: 4px solid #2563eb; margin-top: 12px;
+    }
+    .hidden { display: none; }
+    .muted { color: #64748b; font-size: 14px; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">UniAdmissions Portal</div>
+    <nav>
+      <button id="nav-courses" class="active" onclick="showScreen('courses')">Courses</button>
+      <button id="nav-login" onclick="showScreen('login')">Login</button>
+      <button id="nav-apply" onclick="showScreen('apply')">Application</button>
+      <button id="nav-status" onclick="showScreen('status')">Status</button>
+    </nav>
+  </header>
+
+  <div class="container">
+    <!-- 1. COURSES SCREEN -->
+    <section id="screen-courses" class="card">
+      <h2>Available Degree Programs</h2>
+      <p class="muted">Explore all departments and offered degrees before logging in to submit your admission application.</p>
+      <div class="grid" id="coursesGrid"></div>
+      <button class="btn" onclick="showScreen('login')">Proceed to Login & Apply</button>
+    </section>
+
+    <!-- 2. LOGIN SCREEN -->
+    <section id="screen-login" class="card hidden">
+      <h2>Applicant Login</h2>
+      <p class="muted">Sign in with your email/CNIC and password to start or resume your admission application.</p>
+      <form id="loginForm">
+        <label>Email or CNIC</label>
+        <input type="text" id="loginId" required placeholder="e.g. saqlain@example.com or 35202-1234567-1" />
+
+        <label>Password</label>
+        <input type="password" id="loginPass" required placeholder="Enter password" />
+
+        <button type="submit" class="btn">Login to Portal</button>
+      </form>
+    </section>
+
+    <!-- 3. APPLICATION WORKFLOW SCREEN -->
+    <section id="screen-apply" class="card hidden">
+      <h2>Admission Application Workflow</h2>
+      <p class="muted" id="loggedUserText">Not logged in yet.</p>
+
+      <div class="steps-bar">
+        <div id="pill-1" class="step-pill current">1. Profile</div>
+        <div id="pill-2" class="step-pill">2. Department & Degree</div>
+        <div id="pill-3" class="step-pill">3. Education</div>
+        <div id="pill-4" class="step-pill">4. Review & Submit</div>
+      </div>
+
+      <!-- Step 1: Profile -->
+      <div id="step-1">
+        <h3>Step 1: Complete Applicant Profile</h3>
+        <div class="row">
+          <div>
+            <label>Full Name</label>
+            <input type="text" id="pName" placeholder="Muhammad Saqlain" />
+          </div>
+          <div>
+            <label>Phone Number</label>
+            <input type="text" id="pPhone" placeholder="0300-0000000" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>CNIC / B-Form</label>
+            <input type="text" id="pCnic" placeholder="35202-0000000-0" />
+          </div>
+          <div>
+            <label>City</label>
+            <input type="text" id="pCity" placeholder="Lahore" />
+          </div>
+        </div>
+        <label>Mailing Address</label>
+        <textarea id="pAddress" rows="2" placeholder="House / Street / Area"></textarea>
+        <button class="btn" onclick="goStep(2)">Save & Next: Department & Degree</button>
+      </div>
+
+      <!-- Step 2: Department & Degree -->
+      <div id="step-2" class="hidden">
+        <h3>Step 2: Choose Department & Degree</h3>
+        <label>Select Department</label>
+        <select id="deptSelect" onchange="populateDegrees()">
+          <option value="">-- Choose Department --</option>
+          <option value="Computing & IT">Computing & IT</option>
+          <option value="Electrical Engineering">Electrical Engineering</option>
+          <option value="Business & Management">Business & Management</option>
+        </select>
+
+        <label>Select Degree Program</label>
+        <select id="degreeSelect">
+          <option value="">-- Select Department First --</option>
+        </select>
+
+        <button class="btn btn-secondary" onclick="goStep(1)">Back</button>
+        <button class="btn" onclick="goStep(3)">Save & Next: Education Details</button>
+      </div>
+
+      <!-- Step 3: Education Details -->
+      <div id="step-3" class="hidden">
+        <h3>Step 3: Provide Education Details</h3>
+        <div class="row">
+          <div>
+            <label>Last Qualification / Board</label>
+            <input type="text" id="eBoard" placeholder="BISE Lahore / FSc Pre-Engineering" />
+          </div>
+          <div>
+            <label>Passing Year</label>
+            <input type="number" id="eYear" placeholder="2025" min="2015" max="2026" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Obtained Marks</label>
+            <input type="number" id="eObt" placeholder="920" />
+          </div>
+          <div>
+            <label>Total Marks</label>
+            <input type="number" id="eTotal" placeholder="1100" />
+          </div>
+        </div>
+        <button class="btn btn-secondary" onclick="goStep(2)">Back</button>
+        <button class="btn" onclick="goStep(4)">Save & Next: Review</button>
+      </div>
+
+      <!-- Step 4: Review & Submit -->
+      <div id="step-4" class="hidden">
+        <h3>Step 4: Review & Submit Application</h3>
+        <div id="reviewBox" class="status-banner"></div>
+        <button class="btn btn-secondary" onclick="goStep(3)">Back</button>
+        <button class="btn" onclick="submitApplication()">Submit Final Application</button>
+      </div>
+    </section>
+
+    <!-- 4. APPLICATION STATUS SCREEN -->
+    <section id="screen-status" class="card hidden">
+      <h2>Application Status & Tracking</h2>
+      <p class="muted">Check your current admission submission, selected degree, and review status.</p>
+      <div id="statusContent">
+        <p>No submitted application found yet. Complete the Application workflow first.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const courses = [
+      { dept: 'Computing & IT', degree: 'BS Computer Science (4 Years)', req: 'Min 60% Intermediate' },
+      { dept: 'Computing & IT', degree: 'BS Software Engineering (4 Years)', req: 'Min 60% Intermediate' },
+      { dept: 'Electrical Engineering', degree: 'BS Electrical Engineering (4 Years)', req: 'Pre-Eng / ICS + Math' },
+      { dept: 'Business & Management', degree: 'BBA (4 Years)', req: 'Min 50% Intermediate' }
+    ];
+
+    const degreeMap = {
+      'Computing & IT': ['BS Computer Science', 'BS Software Engineering', 'BS Information Technology'],
+      'Electrical Engineering': ['BS Electrical Engineering', 'BS Electronics'],
+      'Business & Management': ['BBA (Hons)', 'BS Accounting & Finance']
+    };
+
+    let state = JSON.parse(localStorage.getItem('uniPortalState')) || {
+      loggedInUser: null,
+      profile: {},
+      choice: {},
+      education: {},
+      application: null
+    };
+
+    function saveState() {
+      localStorage.setItem('uniPortalState', JSON.stringify(state));
+    }
+
+    function renderCourses() {
+      const grid = document.getElementById('coursesGrid');
+      grid.innerHTML = courses.map(c => `
+        <div class="course-box">
+          <div>
+            <span class="badge">${c.dept}</span>
+            <h4>${c.degree}</h4>
+            <p class="muted">${c.req}</p>
+          </div>
+          <button class="btn" onclick="quickSelectCourse('${c.dept}', '${c.degree.split(' (')[0]}')">Apply for Program</button>
+        </div>
+      `).join('');
+    }
+
+    function quickSelectCourse(dept, deg) {
+      state.choice.dept = dept;
+      state.choice.degree = deg;
+      saveState();
+      showScreen('login');
+    }
+
+    function showScreen(name) {
+      if ((name === 'apply' || name === 'status') && !state.loggedInUser) {
+        alert('Please login first to access the application workflow and status.');
+        name = 'login';
+      }
+      ['courses', 'login', 'apply', 'status'].forEach(s => {
+        document.getElementById('screen-' + s).classList.toggle('hidden', s !== name);
+        document.getElementById('nav-' + s).classList.toggle('active', s === name);
+      });
+      if (name === 'apply') syncApplyForm();
+      if (name === 'status') renderStatus();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const id = document.getElementById('loginId').value.trim();
+      state.loggedInUser = id;
+      saveState();
+      showScreen('apply');
+    });
+
+    function syncApplyForm() {
+      document.getElementById('loggedUserText').textContent = 'Logged in as: ' + state.loggedInUser;
+      document.getElementById('pName').value = state.profile.name || '';
+      document.getElementById('pPhone').value = state.profile.phone || '';
+      document.getElementById('pCnic').value = state.profile.cnic || '';
+      document.getElementById('pCity').value = state.profile.city || '';
+      document.getElementById('pAddress').value = state.profile.address || '';
+
+      document.getElementById('deptSelect').value = state.choice.dept || '';
+      populateDegrees();
+      if (state.choice.degree) document.getElementById('degreeSelect').value = state.choice.degree;
+
+      document.getElementById('eBoard').value = state.education.board || '';
+      document.getElementById('eYear').value = state.education.year || '';
+      document.getElementById('eObt').value = state.education.obt || '';
+      document.getElementById('eTotal').value = state.education.total || '';
+    }
+
+    function populateDegrees() {
+      const dept = document.getElementById('deptSelect').value;
+      const sel = document.getElementById('degreeSelect');
+      sel.innerHTML = '<option value="">-- Select Degree --</option>';
+      if (degreeMap[dept]) {
+        degreeMap[dept].forEach(d => {
+          const opt = document.createElement('option');
+          opt.value = d;
+          opt.textContent = d;
+          sel.appendChild(opt);
+        });
+      }
+    }
+
+    function goStep(stepNum) {
+      state.profile = {
+        name: document.getElementById('pName').value.trim(),
+        phone: document.getElementById('pPhone').value.trim(),
+        cnic: document.getElementById('pCnic').value.trim(),
+        city: document.getElementById('pCity').value.trim(),
+        address: document.getElementById('pAddress').value.trim()
+      };
+      state.choice = {
+        dept: document.getElementById('deptSelect').value,
+        degree: document.getElementById('degreeSelect').value
+      };
+      state.education = {
+        board: document.getElementById('eBoard').value.trim(),
+        year: document.getElementById('eYear').value.trim(),
+        obt: Number(document.getElementById('eObt').value),
+        total: Number(document.getElementById('eTotal').value)
+      };
+      saveState();
+
+      [1, 2, 3, 4].forEach(n => {
+        document.getElementById('step-' + n).classList.toggle('hidden', n !== stepNum);
+        const pill = document.getElementById('pill-' + n);
+        pill.className = 'step-pill ' + (n < stepNum ? 'done' : n === stepNum ? 'current' : '');
+      });
+
+      if (stepNum === 4) {
+        const pct = state.education.total > 0 ? ((state.education.obt / state.education.total) * 100).toFixed(1) : '0.0';
+        document.getElementById('reviewBox').innerHTML = `
+          <strong>Name:</strong> ${state.profile.name || '-'}<br>
+          <strong>CNIC / Phone:</strong> ${state.profile.cnic || '-'} | ${state.profile.phone || '-'}<br>
+          <strong>Department & Degree:</strong> ${state.choice.dept || '-'} — ${state.choice.degree || '-'}<br>
+          <strong>Education:</strong> ${state.education.board || '-'} (${state.education.year || '-'}) — <b>${pct}%</b>
+        `;
+      }
+    }
+
+    function submitApplication() {
+      const pct = state.education.total > 0 ? ((state.education.obt / state.education.total) * 100).toFixed(1) : '0.0';
+      const trackingId = state.application ? state.application.trackingId : 'APP-' + Math.floor(100000 + Math.random() * 900000);
+      state.application = {
+        trackingId,
+        applicant: state.profile.name || state.loggedInUser,
+        dept: state.choice.dept,
+        degree: state.choice.degree,
+        percentage: pct,
+        status: Number(pct) >= 60 ? 'Submitted — Shortlisted for Merit Verification' : 'Submitted — Under Academic Review',
+        submittedAt: new Date().toLocaleString()
+      };
+      saveState();
+      showScreen('status');
+    }
+
+    function renderStatus() {
+      const box = document.getElementById('statusContent');
+      if (!state.application) {
+        box.innerHTML = '<p>No submitted application found yet. Complete the Application workflow first.</p>';
+        return;
+      }
+      const a = state.application;
+      box.innerHTML = `
+        <div class="status-banner">
+          <p><strong>Tracking ID:</strong> ${a.trackingId}</p>
+          <p><strong>Applicant Name:</strong> ${a.applicant}</p>
+          <p><strong>Department:</strong> ${a.dept}</p>
+          <p><strong>Selected Degree:</strong> ${a.degree}</p>
+          <p><strong>Academic Percentage:</strong> ${a.percentage}%</p>
+          <p><strong>Current Status:</strong> <span class="badge">${a.status}</span></p>
+          <p class="muted">Last Updated: ${a.submittedAt}</p>
+        </div>
+      `;
+    }
+
+    renderCourses();
+  </script>
+</body>
+</html>
